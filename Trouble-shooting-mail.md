@@ -3,26 +3,28 @@
 # Situation 1            
 ## Symptôme    
 Les employés savent consulter leurs emails via mutt, mais n'arrivent pas à en envoyer.   
-### Première manipulation    
-Mettre en marche l'ensemble des serveurs distincts (DHCP, Resolver, SOA, Mail )  
+    
 
 **Collecte de données**  
-État vérifié des serveurs HHCP et MAIL à l'aide des commandes (ps -A et netstat -nltp) : Bon      
-Ping réussi vers 192.168.0.2 depuis le serveur pour confirmer la connectivité avec le serveur mail : Bon    
-Tentative d'envoi d'un email via Mutt depuis le poste client 1 sous l'utilisateur toto : Échec de la session SMTP    
-![image](https://github.com/zawil-10/Admin_I/assets/104717728/e65ad272-e337-4249-8066-f25cca057839)  
+Après avoir lancés tous les serveurs distincts (DHCP, Resolver, SOA, Mail ) 
+
+je verifie le DHCP et le MAIL à l'aide des commandes (ps -A et netstat -nltp)    
+Ping réussi vers 192.168.0.2 depuis le serveur    
+j'essaie d'envoyer un email avec Mutt depuis le poste client 1 sous l'utilisateur yan que je crée j'obtiens une erreur. 
 
 **Observations**   
 La connexion au serveur est bonne. Comme le problème concerne l'envoi d'e-mails, cela indique probablement un problème de configuration avec Postfix, qui est probablement à l'origine du souci  
 
 **Souligner le problème**     
-Une erreur est repérée dans le fichier de configuration main.cf à la ligne dédiée à l'adresse du réseau  
+en regardant dans la configuration je vois une erreur au niveau de la ligne dédiée à l'adresse du réseau  
+
 ![image](https://github.com/zawil-10/Admin_I/assets/104717728/ecf84fef-d665-49aa-af08-15819c3cbd7c)  
+
 Étant donné que l'adresse du réseau autorisant les connexions SMTP est définie comme 182.168.0.0/24, les clients situés sur le réseau 192.168.0.0/24 ne peuvent pas établir de connexion avec Postfix sur le serveur, empêchant ainsi l'envoi de courriels  
 
 **Résolutions**  
-Modifier l'adresse dans la section 'mynetworks' en remplaçant par 192.168.0.0/24. Ensuite, redémarrer le serveur pour valider la mise à jour de la configuration et tester l'envoi d'un nouvel e-mail.  
-Ensuite, de retour sur le poste client, nous passons à l'utilisateur toto et répétons la commande Mutt pour envoyer un courriel à l'adresse mail tutu@formation.lab. Le résultat obtenu confirme la réussite de l'envoi du courrier électronique   
+je coorige l'adresse ip en remplaçant par 192.168.0.0/24. Ensuite, redémarrer le serveur pour valider la mise à jour de la configuration et tester l'envoi d'un nouvel e-mail.  
+Ensuite, de retour sur le poste client, nous creons l'utilisateur toto et répétons la commande Mutt pour envoyer un courriel à l'adresse mail tutu@formation.lab. Le résultat obtenu confirme la réussite de l'envoi du courrier électronique   
 ![image](https://github.com/zawil-10/Admin_I/assets/104717728/23a27c4b-be4a-44a3-876d-501456695b28)   
 
 Ensuite, je tente d'envoyer des e-mails entre ces deux utilisateurs pour vérifier que la communication entre eux est établie.  
@@ -41,22 +43,19 @@ Ensuite, je tente d'envoyer des e-mails entre ces deux utilisateurs pour vérifi
 # Situation 2      
 ## Symptôme     
 Les employés se plaignent de ne pas savoir consulter leurs mails via mutt  
-### Première manipulation   
-Mettre en marche l'ensemble des serveurs distincts (DHCP, Resolver, SOA, Mail )  
-État des divers serveurs vérifié via les commandes (ps -A et netstat -nltp) : Bon    
-Ping réussi vers l'adresse IP du serveur pour confirmer la connectivité avec le serveur mail : Bon    
-Envoi d'un e-mail via Mutt depuis le poste client 1 (utilisateur toto) à l'adresse tutu@formation.lab : Bon   
-Mutt a été ouvert avec succès sur le poste client 2, étant connecté en tant qu'utilisateur tutu  
-![image](https://github.com/zawil-10/Admin_I/assets/104717728/0e33b7a2-6aac-447b-aa73-bb928c536a24)  
-Aucun nouveau courriel reçu : Échec   
-Vérification sur le serveur de messagerie pour confirmer la réception du courrier dans le fichier /var/mail/tutu : Bon            
-![image](https://github.com/zawil-10/Admin_I/assets/104717728/ee61f766-6342-4862-87dd-784296be8a21)    
+
+  
+Après lancement des serveurs distincts (DHCP, Resolver, SOA, Mail )  
+je verifie l'état des serveurs (ps -A et netstat -nltp) ça a l'air bon.   
+mon Ping vers l'adresse IP du serveur mail passe   
+J'envoi un e-mail via Mutt depuis le poste client 1 (utilisateur toto) à l'adresse tutu@formation.lab: ça passe! 
+  
 **Observations**  
 
 Le courriel envoyé est enregistré sur le serveur, mais la confirmation de réception pour l'utilisateur 'tutu' est impossible. Comme 'mutt' utilise 'dovecot' pour la réception des courriels des utilisateurs, la première étape consiste à examiner le fichier de configuration de 'dovecot' sur le serveur 'Mail'.   
 ![image](https://github.com/zawil-10/Admin_I/assets/104717728/a5484e97-a6eb-4da2-9585-296890b5d79f)
 
-Dans le fichier dovecot, il est observé que l'emplacement du courrier est incorrect, comme le montre l'image ci-dessus. Par conséquent, il est nécessaire de le remplacer par INBOX=/var/mail/%u  
+Dans le fichier dovecot, il est observé que l'emplacement du courrier est incorrect, comme le montre . Par conséquent, il est nécessaire de le remplacer par INBOX=/var/mail/%u  
 ![image](https://github.com/zawil-10/Admin_I/assets/104717728/7c58c944-3989-4bbe-a59e-e75ddef32820)
 
 Redémarrons le service Dovecot, puis relançons Mutt pour l'utilisateur 'tutu' afin de confirmer la réception du message  
