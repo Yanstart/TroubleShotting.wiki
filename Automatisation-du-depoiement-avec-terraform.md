@@ -111,11 +111,3 @@ terraform apply
 # Ansible : Exécuter le playbook de déploiement
 ansible-playbook -i hosts.ini deploy.yml
 ```
-
-### Vérification
-
-1. **Vérifier que l'application est déployée** :
-   Une fois le playbook Ansible exécuté, accédez à l'IP publique de votre instance EC2 pour vérifier que l'application est déployée :
-   ```
-   http://<instance_ip>
-   ```
