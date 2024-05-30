@@ -1,4 +1,4 @@
-Si vous n'avez pas de compte AWS, nous pouvons ajuster notre approche pour utiliser une autre méthode d'automatisation du déploiement. Puisque vous êtes sur un VPS OVH, nous allons utiliser ce serveur pour déployer l'application directement en utilisant Ansible. Voici comment procéder :
+nous avons ajuster notre approche pour utiliser une autre méthode d'automatisation du déploiement. Puisque nous sommes sur un VPS OVH, nous allons utiliser ce serveur pour déployer l'application directement en utilisant Ansible. Voici comment procéder :
 
 ### Étape 1 : Préparer l'environnement Ansible
 
@@ -86,5 +86,3 @@ nano deploy.yml
 # Exécuter le playbook Ansible pour déployer l'application
 ansible-playbook -i hosts.ini deploy.yml
 ```
-
-En suivant ces étapes, vous serez en mesure de déployer votre application sur votre VPS OVH en utilisant Ansible. Cela évite la nécessité d'avoir un compte AWS et permet d'utiliser directement votre infrastructure existante.
